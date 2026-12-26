@@ -2,88 +2,146 @@
 
 # one-cars-trash
 
-...is another car's treasure. Marketplace de dos vías para repuestos usados: el comprador busca entre piezas publicadas o publica lo que necesita, y los vendedores (hueseras) le cotizan.
+...is another car's treasure. Two-sided marketplace for used car parts: buyers search published parts or post what they need, and sellers (_hueseras_, local salvage yards) send them quotes.
 
-Proyecto personal de portafolio, hecho por una persona en su tiempo libre. Si luego genera ingresos, mejor. Mercado piloto: Santa Ana, El Salvador.
+Personal portfolio project, built by one person in their free time. If it earns money later, even better. Pilot market: Santa Ana, El Salvador.
 
-## Flujo principal
+## Main flow
 
-1. El comprador escribe la pieza en un solo buscador.
-2. Si hay resultados, ve la pieza y contacta al vendedor por WhatsApp (enlace `wa.me`).
-3. Si no hay, esa misma búsqueda se convierte en un pedido.
-4. Los vendedores que manejan esa marca ven el pedido y cotizan: precio, foto y estado.
-5. El comprador compara cotizaciones y abre WhatsApp con la que prefiera.
-6. El vendedor puede dejar publicada una cotización que no se vendió. Así se llena el catálogo.
+1. The buyer types the part into a single search box.
+2. If there are results, they view the part and contact the seller on WhatsApp (`wa.me` link).
+3. If there are none, that same search becomes a part request.
+4. Sellers who handle that make see the request and send a quote: price, photo and condition.
+5. The buyer compares quotes and opens WhatsApp with the one they prefer.
+6. The seller can publish a quote that did not sell as a listing. This is how the catalog fills up.
 
-Usuarios: comprador, vendedor y administrador.
+Users: buyer, seller and admin.
+
+## Domain vocabulary
+
+Use these names in code, database tables and docs. The Spanish terms are for UI text only.
+
+| Code | UI (Spanish) | Meaning |
+| --- | --- | --- |
+| `buyer` | comprador | Looks for a part |
+| `seller` | vendedor, huesera | Quotes and publishes parts |
+| `admin` | administrador | Moderates the marketplace |
+| `partRequest` | pedido | What a buyer needs. Never just `request`, which clashes with HTTP requests |
+| `quote` | cotización | A seller's offer on a part request |
+| `listing` | publicación | A part published in the catalog |
+| `part` | pieza, repuesto | The car part itself |
+| `make`, `model`, `year`, `side` | marca, modelo, año, lado | What identifies a part |
+| `condition` | estado | Physical state of the part |
+| `municipality` | municipio | Location, the only level of detail for now |
 
 ## Stack
 
-Base:
+Core:
 
-- Next.js 16 (App Router) y TypeScript
-- Tailwind CSS y shadcn/ui
-- PostgreSQL en Neon
-- Drizzle ORM, versión estable (no la v1 mientras sea release candidate)
-- `pg_trgm` para búsqueda tolerante a errores de escritura
-- Better Auth, con Google al inicio
-- Zod para validación
-- Vercel para hosting
+- Next.js 16 (App Router) and TypeScript
+- Tailwind CSS and shadcn/ui
+- PostgreSQL on Neon
+- Drizzle ORM, stable release (not v1 while it is a release candidate)
+- `pg_trgm` for typo-tolerant search
+- Better Auth, starting with Google
+- Zod for validation
+- Vercel for hosting
 
-Después, cuando lo básico funcione:
+Later, once the basics work:
 
-- Cloudflare R2 para fotos
-- AI SDK: texto libre a marca, modelo, año, pieza y lado (`generateText` con `Output.object`; `generateObject` está obsoleto)
-- Vitest y Playwright
+- Cloudflare R2 for photos
+- AI SDK: free text to make, model, year, part and side (`generateText` with `Output.object`; `generateObject` is deprecated)
+- Vitest and Playwright
 - GitHub Actions
 - Sentry
-- Código de verificación por teléfono (plugin de Better Auth)
+- Phone verification code (Better Auth plugin)
 
-## Orden de construcción
+## Build order
 
-1. Base del proyecto: Next.js, shadcn/ui, Neon, Drizzle, Better Auth y primer despliegue.
-2. Pedidos y cotizaciones.
-3. Panel de administración sencillo.
-4. Buscador y publicaciones, reutilizando los datos de las cotizaciones.
-5. Fotos, IA, pruebas y CI.
+1. Project foundation: Next.js, shadcn/ui, Neon, Drizzle, Better Auth and first deployment.
+2. Part requests and quotes.
+3. Simple admin panel.
+4. Search and listings, reusing the data from quotes.
+5. Photos, AI, tests and CI.
 
-## Fuera de alcance por ahora
+## Out of scope for now
 
-- Pagos, envíos, comisiones y chat interno
-- App nativa
-- WebSockets o SSE: para cotizaciones nuevas, consultar cada 15 a 20 segundos
-- PostGIS: por ahora basta con el municipio
-- API de WhatsApp: solo enlaces `wa.me`
+- Payments, shipping, commissions and in-app chat
+- Native app
+- WebSockets or SSE: poll for new quotes every 15 to 20 seconds
+- PostGIS: the municipality is enough for now
+- WhatsApp API: `wa.me` links only
 
-## Reglas
+## Rules
 
-- Diseñar primero para celular. Un vendedor debe poder cotizar en unos 20 segundos.
-- Interfaz en español. Código, commits y README en inglés.
-- Validar con Zod en el servidor toda entrada del usuario.
-- Comprobar permisos en el servidor, no solo ocultar botones.
-- No mostrar teléfonos en páginas públicas ni a usuarios sin sesión.
-- Nunca subir `.env` ni claves. Mantener un `.env.example` sin valores reales.
-- Cambios de esquema siempre con migraciones de Drizzle.
-- Consultar la documentación actual (Context7, si está disponible) antes de usar la API de una librería.
-- No agregar dependencias ni servicios nuevos sin preguntar.
+- Everything in the repository is in English: code, comments, docs, branches, commits and pull requests, even when the conversation is in Spanish. The only exception is what users see: UI text and public URLs are in Spanish.
+- Design for mobile first. A seller should be able to send a quote in about 20 seconds.
+- Validate all user input on the server with Zod.
+- Check permissions on the server; hiding buttons is not enough.
+- Never show phone numbers on public pages or to signed-out users.
+- Never commit `.env` files or secrets. Keep `.env.example` free of real values.
+- Always change the schema through Drizzle migrations.
+- Check current documentation (Context7, if available) before using a library's API.
 
-## Flujo de Git
+## Commands
 
-- Cada cambio nuevo va en su propia rama, nunca directo en `main`. Las correcciones de un trabajo en curso siguen en su misma rama.
-- Antes de crear la rama, partir siempre de lo más reciente: `git switch main && git pull --ff-only`.
-- Nombre de la rama: `<tipo>/<descripción-corta>`, en inglés, minúsculas y con guiones. Ejemplo: `feat/quote-form`.
-- Mensajes de commit con [Conventional Commits](https://www.conventionalcommits.org): `<tipo>(<alcance opcional>): <descripción>`. Ejemplo: `feat(quotes): add price field`.
-- Tipos, para ramas y commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
-- Hacer commits durante el trabajo, sin preguntar, cada vez que haya un avance considerable y coherente. No acumular todo en un solo commit al final.
-- Al terminar, hacer push de la rama sin preguntar.
+| Command | Purpose |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run lint` | Run ESLint |
+| `npm run typecheck` | Generate route types and run TypeScript |
+| `npm run build` | Production build. Needs the variables from `.env.example` |
+| `npm run db:generate` | Create a migration from schema changes |
+| `npm run db:migrate` | Apply pending migrations to `DATABASE_URL` |
 
-## Notas técnicas
+## Structure
 
-- TypeScript se queda en 6.0.x: `typescript-eslint` y `eslint-config-next` todavía no admiten la 7.
-- Cache Components está activo: leer la sesión, cookies o `searchParams` siempre dentro de `<Suspense>`.
-- `src/db/schema/auth.ts` lo genera Better Auth. Tras cambiar `src/lib/auth.ts`: `npx auth@latest generate --config src/lib/auth.ts --output src/db/schema/auth.ts` y luego `npm run db:generate`.
-- El driver `neon-http` no admite transacciones interactivas; para escrituras atómicas usar `db.batch()`.
+- `src/app/`: routes
+- `src/components/`: shared components; `ui/` holds shadcn/ui
+- `src/db/`: Drizzle client and schema
+- `src/lib/`: auth, session and environment helpers
+- `drizzle/`: generated migrations; never edit one that has already been applied
 
-## Estado
+## Git workflow
 
-Paso 1 en curso: base del proyecto lista en el código. Falta crear la base de datos en Neon, las credenciales de Google y el primer despliegue en Vercel. Actualizar esta sección al avanzar.
+- Every new change gets its own branch, never straight on `main`. Fixes to work in progress stay on its branch.
+- Always branch from the latest code: `git switch main && git pull --ff-only`.
+- Branch names: `<type>/<short-description>`, lowercase with hyphens. Example: `feat/quote-form`.
+- Commit messages follow [Conventional Commits](https://www.conventionalcommits.org): `<type>(<optional scope>): <description>`. Example: `feat(quotes): add price field`.
+- Types for branches and commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Commit along the way, without asking, whenever there is a substantial and coherent step forward. Do not save everything for one final commit.
+- When the work is done, push the branch without asking.
+
+## Definition of done
+
+Before the final push:
+
+- `npm run lint`, `npm run typecheck` and `npm run build` pass. Changes that only touch docs can skip this.
+- UI changes have been checked in the browser at mobile size.
+- The Status section below is up to date if the work changed it.
+- Anything that could not be verified is reported, not assumed to work.
+
+## Pull requests
+
+- After the final push, ask before creating the pull request.
+- Title: summarizes the work in Conventional Commits format, like a commit message. Example: `feat(quotes): let sellers quote part requests`.
+- Description: what was done and why, highlighting only what matters to a reviewer. Mention migrations, new environment variables or manual steps when there are any. No filler, no file-by-file lists.
+
+## Ask first
+
+- Creating or merging a pull request
+- Force pushing or rewriting pushed history
+- Deleting data, or running migrations against production
+- Adding dependencies or services
+
+## Technical notes
+
+- TypeScript stays on 6.0.x: `typescript-eslint` and `eslint-config-next` do not support 7 yet.
+- Cache Components is enabled: always read the session, cookies or `searchParams` inside `<Suspense>`.
+- Read the session through `src/lib/session.ts`. Its `connection()` call keeps session tokens out of the server logs.
+- `src/db/schema/auth.ts` is generated by Better Auth. After changing `src/lib/auth.ts`, run `npx auth@latest generate --config src/lib/auth.ts --output src/db/schema/auth.ts`, then `npm run db:generate`.
+- The `neon-http` driver does not support interactive transactions; use `db.batch()` for atomic writes.
+
+## Status
+
+Step 1 in progress: the foundation is in the code. Still missing: the Neon database, the Google credentials and the first Vercel deployment. Update this section as work moves forward.
