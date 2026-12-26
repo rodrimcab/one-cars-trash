@@ -67,6 +67,16 @@ Después, cuando lo básico funcione:
 - Consultar la documentación actual (Context7, si está disponible) antes de usar la API de una librería.
 - No agregar dependencias ni servicios nuevos sin preguntar.
 
+## Flujo de Git
+
+- Cada cambio nuevo va en su propia rama, nunca directo en `main`. Las correcciones de un trabajo en curso siguen en su misma rama.
+- Antes de crear la rama, partir siempre de lo más reciente: `git switch main && git pull --ff-only`.
+- Nombre de la rama: `<tipo>/<descripción-corta>`, en inglés, minúsculas y con guiones. Ejemplo: `feat/quote-form`.
+- Mensajes de commit con [Conventional Commits](https://www.conventionalcommits.org): `<tipo>(<alcance opcional>): <descripción>`. Ejemplo: `feat(quotes): add price field`.
+- Tipos, para ramas y commits: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`.
+- Hacer commits durante el trabajo, sin preguntar, cada vez que haya un avance considerable y coherente. No acumular todo en un solo commit al final.
+- Al terminar, hacer push de la rama sin preguntar.
+
 ## Notas técnicas
 
 - TypeScript se queda en 6.0.x: `typescript-eslint` y `eslint-config-next` todavía no admiten la 7.
