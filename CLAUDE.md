@@ -138,6 +138,7 @@ Before the final push:
 
 ## Technical notes
 
+- Neon has two branches: `develop` for local work and `production` for the live site. `neon checkout develop` points `.env.local` at `develop`; confirm `NEON_BRANCH` there before running migrations.
 - pnpm blocks dependency install scripts. If a new dependency needs one, review it and add it to `allowBuilds` in `pnpm-workspace.yaml`.
 - TypeScript stays on 6.0.x: `typescript-eslint` and `eslint-config-next` do not support 7 yet.
 - Cache Components is enabled: always read the session, cookies or `searchParams` inside `<Suspense>`.
@@ -147,4 +148,4 @@ Before the final push:
 
 ## Status
 
-Step 1 in progress: the foundation is in the code. Still missing: the Neon database, the Google credentials and the first Vercel deployment. Update this section as work moves forward.
+Step 1 in progress: the foundation is in the code, and the Neon `develop` branch is migrated. Still missing: the Google credentials, a real sign-in test, the `production` migration and the first Vercel deployment. Update this section as work moves forward.
