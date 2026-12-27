@@ -148,4 +148,4 @@ Before the final push:
 
 ## Status
 
-Step 1 in progress: the foundation is in the code, and the Neon `develop` branch is migrated. Still missing: the Google credentials, a real sign-in test, the `production` migration and the first Vercel deployment. Update this section as work moves forward.
+Step 1 in progress: the foundation is in the code, the Neon `develop` branch is migrated, and Google sign-in works locally. Still missing: the `production` migration and the first Vercel deployment. Update this section as work moves forward.
