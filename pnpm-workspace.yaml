@@ -1,0 +1,5 @@
+# Dependency install scripts are blocked unless reviewed here.
+# These packages ship prebuilt binaries, so they work without them.
+allowBuilds:
+  esbuild: false
+  fsevents: false
