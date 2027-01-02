@@ -1,34 +1,24 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import {
-  useEffect,
-  useMemo,
-  useState,
-  useSyncExternalStore,
-  useTransition,
-} from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 
+import { FieldError, FormActions, FormSection } from "@/components/form";
+import { NoteField } from "@/components/note-field";
 import { PageTitle } from "@/components/page-title";
 import { SearchField } from "@/components/search-field";
 import { SearchSelect } from "@/components/search-select";
 import { Button } from "@/components/ui/button";
+import { COMMON_MAKES } from "@/lib/common-makes";
+import { clearDraft, readDraft, saveDraft, useInBrowser } from "@/lib/draft";
+import { firstErrors } from "@/lib/form-errors";
 import { formatCar } from "@/lib/format";
 import { publishPartRequest } from "@/lib/part-request-actions";
 import type { SearchOption } from "@/lib/search";
 
-import {
-  clearDraft,
-  EMPTY_VALUES,
-  type PartRequestValues,
-  readDraft,
-  saveDraft,
-} from "./draft";
 import { PartRequestCard } from "./part-request-card";
 import { SidePicker } from "./side-picker";
-
-// The makes with the most vehicles in El Salvador.
-const COMMON_MAKES = ["toyota", "nissan", "honda", "kia"];
+import { DRAFT_KEY, EMPTY_VALUES, type PartRequestValues } from "./values";
 
 const toOptions = (names: string[]): SearchOption[] =>
   names.map((name) => ({ value: name, label: name }));
@@ -40,17 +30,10 @@ type PartRequestFormProps = {
   years: string[];
 };
 
-const subscribe = () => () => {};
-
 export function PartRequestForm(props: PartRequestFormProps) {
-  // The draft only exists in the browser, so the form starts over with it once
-  // React takes control of the page.
-  const inBrowser = useSyncExternalStore(
-    subscribe,
-    () => true,
-    () => false,
-  );
-  const draft = inBrowser && !props.initialPart ? readDraft() : null;
+  const inBrowser = useInBrowser();
+  const draft =
+    inBrowser && !props.initialPart ? readDraft(DRAFT_KEY, EMPTY_VALUES) : null;
 
   return (
     <Fields
@@ -78,7 +61,6 @@ function Fields({
   const [errors, setErrors] = useState<
     Partial<Record<keyof PartRequestValues, string>>
   >({});
-  const [noteOpen, setNoteOpen] = useState(initialValues.note !== "");
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -104,20 +86,14 @@ function Fields({
         const result = await publishPartRequest(values);
 
         if (result.status === "signed-out") {
-          saveDraft(values);
+          saveDraft(DRAFT_KEY, values);
           router.push("/ingresar?volver=/pedir");
         } else if (result.status === "published") {
-          clearDraft();
+          clearDraft(DRAFT_KEY);
           router.push(`/pedidos/${result.id}?publicado=1`);
         } else {
-          const found = Object.fromEntries(
-            Object.entries(result.errors).map(([key, messages]) => [
-              key,
-              messages?.[0],
-            ]),
-          ) as typeof errors;
+          const found = firstErrors(result.errors);
           setErrors(found);
-          if (found.note) setNoteOpen(true);
 
           const first = (Object.keys(EMPTY_VALUES) as (keyof typeof found)[]).find(
             (key) => found[key],
@@ -166,7 +142,7 @@ function Fields({
           <FieldError id="part-error">{errors.part}</FieldError>
         </div>
 
-        <Section title="Tu carro">
+        <FormSection title="Tu carro">
           <div className="overflow-hidden rounded-lg bg-card">
             <SearchSelect
               id="makeId"
@@ -204,17 +180,17 @@ function Fields({
               error={errors.year}
             />
           </div>
-        </Section>
+        </FormSection>
 
-        <Section title="Lado" id="side-label">
+        <FormSection title="Lado" id="side-label">
           <SidePicker
             labelledBy="side-label"
             value={values.side}
             onValueChange={(side) => update({ side })}
           />
-        </Section>
+        </FormSection>
 
-        <Section title="Dónde estás">
+        <FormSection title="Dónde estás">
           <div className="overflow-hidden rounded-lg bg-card">
             <SearchSelect
               id="municipalityId"
@@ -226,37 +202,16 @@ function Fields({
               error={errors.municipalityId}
             />
           </div>
-        </Section>
+        </FormSection>
 
-        {noteOpen ? (
-          <div className="flex flex-col gap-2">
-            <label htmlFor="note" className="text-[0.9375rem] font-semibold">
-              Nota
-            </label>
-            <textarea
-              id="note"
-              rows={3}
-              maxLength={500}
-              placeholder="Motor, versión, color u otro detalle"
-              value={values.note}
-              onChange={(event) => update({ note: event.target.value })}
-              aria-invalid={Boolean(errors.note)}
-              aria-describedby={errors.note ? "note-error" : undefined}
-              className="w-full resize-none rounded-lg border border-input bg-card px-4 py-3.5 outline-none placeholder:text-muted-foreground focus-visible:ring-3 focus-visible:ring-primary/40"
-            />
-            <FieldError id="note-error">{errors.note}</FieldError>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setNoteOpen(true)}
-            className="-my-2 h-11 self-start rounded-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-primary/40"
-          >
-            Agregar una nota
-          </button>
-        )}
+        <NoteField
+          value={values.note}
+          onValueChange={(note) => update({ note })}
+          placeholder="Motor, versión, color u otro detalle"
+          error={errors.note}
+        />
 
-        <div className="sticky bottom-0 -mx-5 flex flex-col gap-2.5 bg-background px-5 pt-3 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:px-0">
+        <FormActions>
           {failed && (
             <p role="alert" className="text-center text-destructive">
               No pudimos publicar el pedido. Intenta de nuevo.
@@ -268,7 +223,7 @@ function Fields({
           <p className="text-center text-sm text-muted-foreground">
             No pedimos tu número. Tú decides a quién escribir.
           </p>
-        </div>
+        </FormActions>
       </form>
 
       <aside className="hidden lg:block">
@@ -289,33 +244,6 @@ function Fields({
       </aside>
     </div>
   );
-}
-
-function Section({
-  title,
-  id,
-  children,
-}: {
-  title: string;
-  id?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section className="flex flex-col gap-2">
-      <h2 id={id} className="text-[0.9375rem] font-semibold">
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
-function FieldError({ id, children }: { id: string; children?: string }) {
-  return children ? (
-    <p id={id} className="-mt-1 text-sm text-destructive">
-      {children}
-    </p>
-  ) : null;
 }
 
 const NO_MODELS: string[] = [];

@@ -1,53 +1,62 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { Button, buttonVariants } from "@/components/ui/button";
-import { signOut } from "@/lib/auth-actions";
+import { AccountMenu } from "@/components/account-menu";
+import { NavLink } from "@/components/nav-link";
+import { buttonVariants } from "@/components/ui/button";
 import { getSession } from "@/lib/session";
+import { cn } from "@/lib/utils";
 
-const navItem = "h-11 px-2 text-[0.9375rem] sm:px-3";
+// Tight on phones, so everything fits on a 360px screen.
+const navItem = cn(
+  buttonVariants({ variant: "ghost" }),
+  "px-1.25 text-[0.9375rem] aria-[current=page]:font-bold sm:px-3",
+);
 
 export function SiteHeader() {
   return (
-    <header className="mx-auto flex h-16 w-full max-w-5xl shrink-0 items-center justify-between gap-2 px-5">
+    <header className="mx-auto flex h-16 w-full max-w-5xl shrink-0 items-center justify-between gap-1 px-5">
       <Link
         href="/"
-        className="flex h-11 items-center rounded-sm text-lg font-bold tracking-tight"
+        className="flex h-11 items-center rounded-sm text-lg font-bold tracking-tight whitespace-nowrap"
       >
         one-cars-trash
       </Link>
-      <nav aria-label="Principal" className="-mr-2 flex items-center sm:-mr-3">
-        <Link
-          href="/pedidos"
-          className={buttonVariants({ variant: "ghost", className: navItem })}
+      <nav aria-label="Principal" className="-mr-2.5 flex items-center">
+        <Suspense
+          fallback={
+            <Link href="/vender" className={navItem}>
+              Vender
+            </Link>
+          }
         >
-          Mis pedidos
-        </Link>
-        <Suspense fallback={null}>
-          <SessionControls />
+          <SessionLinks />
         </Suspense>
       </nav>
     </header>
   );
 }
 
-async function SessionControls() {
-  if (!(await getSession())) {
-    return (
-      <Link
-        href="/ingresar"
-        className={buttonVariants({ variant: "ghost", className: navItem })}
-      >
-        Ingresar
-      </Link>
-    );
-  }
+async function SessionLinks() {
+  const session = await getSession();
 
   return (
-    <form action={signOut}>
-      <Button type="submit" variant="ghost" className={navItem}>
-        Salir
-      </Button>
-    </form>
+    <>
+      {session && (
+        <NavLink href="/pedidos" className={navItem}>
+          Mis pedidos
+        </NavLink>
+      )}
+      <NavLink href="/vender" className={navItem}>
+        Vender
+      </NavLink>
+      {session ? (
+        <AccountMenu />
+      ) : (
+        <NavLink href="/ingresar" className={navItem}>
+          Ingresar
+        </NavLink>
+      )}
+    </>
   );
 }

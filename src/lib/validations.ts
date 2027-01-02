@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { condition, partRequestStatus, side } from "@/db/schema/marketplace";
+import { parsePriceCents } from "@/lib/price";
 
 // Error messages are in Spanish because users see them.
 
@@ -37,17 +38,20 @@ const whatsapp = z
   )
   .transform((value) => `+503${value.slice(-8)}`);
 
-// Accepts dollars such as "45" or "$45.50"; returns cents. Commas are rejected
-// because "1,200" and "45,50" mean different things.
-const priceCents = z
-  .string("Escribe el precio")
-  .trim()
-  .regex(/^\$?\s*\d{1,5}(?:\.\d{1,2})?$/, "Escribe un precio como 45 o 45.50")
-  .transform((value) => {
-    const [dollars, cents = ""] = value.replace(/[$\s]/g, "").split(".");
-    return Number(dollars) * 100 + Number(cents.padEnd(2, "0"));
-  })
-  .refine((cents) => cents > 0, "El precio debe ser mayor que cero");
+const priceCents = z.string("Escribe el precio").transform((value, context) => {
+  const cents = parsePriceCents(value);
+
+  if (!cents) {
+    context.addIssue(
+      cents === 0
+        ? "El precio debe ser mayor que cero"
+        : "Escribe un precio como 45 o 45.50",
+    );
+    return z.NEVER;
+  }
+
+  return cents;
+});
 
 const year = z
   .string("Elige un año")

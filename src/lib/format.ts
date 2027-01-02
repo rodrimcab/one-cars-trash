@@ -44,3 +44,33 @@ export function formatQuoteCount(count: number) {
   if (count === 0) return "Aún sin cotizaciones";
   return count === 1 ? "1 cotización" : `${count} cotizaciones`;
 }
+
+export type Condition = "like_new" | "good" | "fair";
+
+export const CONDITION_LABELS: Record<Condition, string> = {
+  like_new: "Como nueva",
+  good: "Buena",
+  fair: "Con detalles",
+};
+
+/** "$45", or "$45.50" when there are cents. */
+export function formatPrice(cents: number) {
+  return `$${cents % 100 === 0 ? cents / 100 : (cents / 100).toFixed(2)}`;
+}
+
+const list = new Intl.ListFormat("es", { type: "conjunction" });
+
+/** "Toyota, Nissan y Honda", or "Toyota, Nissan y 3 más" for long lists. */
+export function formatNames(names: string[]) {
+  return list.format(
+    names.length > 3
+      ? [...names.slice(0, 2), `${names.length - 2} más`]
+      : names,
+  );
+}
+
+/** "+50371234567" as people write it: "7123-4567". */
+export function formatWhatsapp(number: string) {
+  const digits = number.slice(-8);
+  return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+}

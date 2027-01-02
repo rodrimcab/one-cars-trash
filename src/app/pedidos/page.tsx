@@ -3,12 +3,14 @@ import Link from "next/link";
 import { Suspense } from "react";
 
 import { PageTitle } from "@/components/page-title";
-import { PartRequestCard } from "@/components/part-requests/part-request-card";
+import {
+  PartRequestGrid,
+  PartRequestLink,
+} from "@/components/part-requests/part-request-link";
 import { buttonVariants } from "@/components/ui/button";
 import { formatCar, formatDay, formatQuoteCount } from "@/lib/format";
 import { getBuyerPartRequests } from "@/lib/part-requests";
 import { requireUser } from "@/lib/session";
-import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Mis pedidos" };
 
@@ -44,40 +46,22 @@ async function PartRequestList() {
   }
 
   return (
-    <ul className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+    <PartRequestGrid>
       {requests.map((request) => (
-        <li key={request.id}>
-          <Link
-            href={`/pedidos/${request.id}`}
-            className="block h-full rounded-[1.25rem] outline-none focus-visible:ring-3 focus-visible:ring-primary/40"
-          >
-            <PartRequestCard
-              className="h-full transition-shadow hover:shadow-md"
-              part={request.part}
-              car={formatCar(request)}
-              footer={
-                <div className="flex justify-between gap-3">
-                  <span
-                    className={cn(
-                      "font-semibold",
-                      request.status === "open" && request.quoteCount > 0
-                        ? "text-primary"
-                        : "text-muted-foreground",
-                    )}
-                  >
-                    {request.status === "closed"
-                      ? "Cerrado"
-                      : formatQuoteCount(request.quoteCount)}
-                  </span>
-                  <span className="text-muted-foreground">
-                    {formatDay(request.createdAt)}
-                  </span>
-                </div>
-              }
-            />
-          </Link>
-        </li>
+        <PartRequestLink
+          key={request.id}
+          href={`/pedidos/${request.id}`}
+          part={request.part}
+          car={formatCar(request)}
+          status={
+            request.status === "closed"
+              ? "Cerrado"
+              : formatQuoteCount(request.quoteCount)
+          }
+          highlighted={request.status === "open" && request.quoteCount > 0}
+          day={formatDay(request.createdAt)}
+        />
       ))}
-    </ul>
+    </PartRequestGrid>
   );
 }
