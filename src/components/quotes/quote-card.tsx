@@ -6,11 +6,14 @@ export function QuoteCard({
   condition,
   seller,
   place,
+  note,
 }: {
   priceCents: number;
-  condition: Condition;
+  /** Null only in previews, before it is chosen. */
+  condition: Condition | null;
   seller: string;
   place: string;
+  note?: string | null;
 }) {
   return (
     <div className="flex flex-col gap-3 rounded-[1.25rem] bg-card p-5">
@@ -19,13 +22,18 @@ export function QuoteCard({
           {formatPrice(priceCents)}
         </p>
         <p className="rounded-full bg-muted px-3 py-1 text-[0.9375rem] font-medium">
-          {CONDITION_LABELS[condition]}
+          {condition ? CONDITION_LABELS[condition] : "Estado"}
         </p>
       </div>
       <div>
         <p className="font-semibold wrap-anywhere">{seller}</p>
         <p className="text-muted-foreground">{place}</p>
       </div>
+      {note && (
+        <p className="text-[0.9375rem] wrap-anywhere whitespace-pre-line">
+          {note}
+        </p>
+      )}
     </div>
   );
 }

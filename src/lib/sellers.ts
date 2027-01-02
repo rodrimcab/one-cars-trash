@@ -10,12 +10,16 @@ import { byCommonMake } from "@/lib/common-makes";
 import { requireUser } from "@/lib/session";
 
 /** Null when the person has not set up a profile, so they are not a seller. */
-const getSeller = cache(async (userId: string) => {
+export const getSeller = cache(async (userId: string) => {
   // Leaves the WhatsApp number out on purpose: pages for sellers do not need it.
   const profile = await db.query.sellerProfile.findFirst({
     columns: { userId: true, businessName: true },
     where: eq(sellerProfile.userId, userId),
     with: {
+      municipality: {
+        columns: { name: true },
+        with: { department: { columns: { name: true } } },
+      },
       makes: {
         columns: {},
         with: { make: { columns: { id: true, name: true } } },
