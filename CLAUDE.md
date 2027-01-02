@@ -58,6 +58,8 @@ Later, once the basics work:
 
 ## Build order
 
+A tentative direction, not a commitment. It can change as the project teaches us more.
+
 1. Project foundation: Next.js, shadcn/ui, Neon, Drizzle, Better Auth and first deployment.
 2. Part requests and quotes.
 3. Simple admin panel.
@@ -148,4 +150,10 @@ Before the final push:
 
 ## Status
 
-Step 1 in progress: the foundation is in the code, the Neon `develop` branch is migrated, and Google sign-in works locally. Still missing: the `production` migration and the first Vercel deployment. Update this section as work moves forward.
+Keep this section current: it is the only place where progress is tracked. Work on one goal at a time and choose the next one when it is done.
+
+**Done:** step 1. The foundation is live at https://one-cars-trash.vercel.app with Google sign-in, and both Neon branches are migrated.
+
+**Current goal:** a buyer posts a part request, a seller quotes it, and the buyer contacts them on WhatsApp. Done when that works from start to finish on the live site.
+
+**Ideas for later:** none yet. Add one line per idea and delete the ones that stop making sense.
