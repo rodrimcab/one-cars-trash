@@ -3,13 +3,8 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 
-import {
-  FieldError,
-  FieldLabel,
-  FormActions,
-  FormSection,
-  TextArea,
-} from "@/components/form";
+import { FieldError, FormActions, FormSection } from "@/components/form";
+import { NoteField } from "@/components/note-field";
 import { PageTitle } from "@/components/page-title";
 import { SearchField } from "@/components/search-field";
 import { SearchSelect } from "@/components/search-select";
@@ -66,7 +61,6 @@ function Fields({
   const [errors, setErrors] = useState<
     Partial<Record<keyof PartRequestValues, string>>
   >({});
-  const [noteOpen, setNoteOpen] = useState(initialValues.note !== "");
   const [failed, setFailed] = useState(false);
   const [pending, startTransition] = useTransition();
 
@@ -100,7 +94,6 @@ function Fields({
         } else {
           const found = firstErrors(result.errors);
           setErrors(found);
-          if (found.note) setNoteOpen(true);
 
           const first = (Object.keys(EMPTY_VALUES) as (keyof typeof found)[]).find(
             (key) => found[key],
@@ -211,30 +204,12 @@ function Fields({
           </div>
         </FormSection>
 
-        {noteOpen ? (
-          <div className="flex flex-col gap-2">
-            <FieldLabel htmlFor="note">Nota</FieldLabel>
-            <TextArea
-              id="note"
-              rows={3}
-              maxLength={500}
-              placeholder="Motor, versión, color u otro detalle"
-              value={values.note}
-              onChange={(event) => update({ note: event.target.value })}
-              aria-invalid={Boolean(errors.note)}
-              aria-describedby={errors.note ? "note-error" : undefined}
-            />
-            <FieldError id="note-error">{errors.note}</FieldError>
-          </div>
-        ) : (
-          <button
-            type="button"
-            onClick={() => setNoteOpen(true)}
-            className="-my-2 h-11 self-start rounded-sm font-semibold text-primary outline-none hover:underline focus-visible:ring-3 focus-visible:ring-primary/40"
-          >
-            Agregar una nota
-          </button>
-        )}
+        <NoteField
+          value={values.note}
+          onValueChange={(note) => update({ note })}
+          placeholder="Motor, versión, color u otro detalle"
+          error={errors.note}
+        />
 
         <FormActions>
           {failed && (
