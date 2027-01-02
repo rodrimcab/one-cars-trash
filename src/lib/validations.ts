@@ -1,10 +1,10 @@
 import { z } from "zod";
 
-import { condition, side } from "@/db/schema/marketplace";
+import { condition, partRequestStatus, side } from "@/db/schema/marketplace";
 
 // Error messages are in Spanish because users see them.
 
-const OLDEST_YEAR = 1950;
+export const OLDEST_YEAR = 1950;
 
 const text = (min: number, max: number, error: string) =>
   z
@@ -82,6 +82,11 @@ export const partRequestSchema = z.object({
   ),
   municipalityId,
   note,
+});
+
+export const partRequestStatusSchema = z.object({
+  id: z.uuid("Pedido no válido"),
+  status: z.enum(partRequestStatus.enumValues),
 });
 
 export const quoteSchema = z.object({

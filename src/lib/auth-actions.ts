@@ -4,13 +4,16 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { auth } from "@/lib/auth";
+import { safeReturnPath } from "@/lib/return-path";
 
-export async function signInWithGoogle() {
+export async function signInWithGoogle(formData: FormData) {
+  const returnPath = safeReturnPath(formData.get("volver"));
+
   const { url } = await auth.api.signInSocial({
     body: {
       provider: "google",
-      callbackURL: "/",
-      errorCallbackURL: "/ingresar",
+      callbackURL: returnPath,
+      errorCallbackURL: `/ingresar?volver=${encodeURIComponent(returnPath)}`,
     },
     headers: await headers(),
   });

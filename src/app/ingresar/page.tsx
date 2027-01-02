@@ -2,54 +2,59 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 
+import { PageTitle } from "@/components/page-title";
 import { Button } from "@/components/ui/button";
 import { signInWithGoogle } from "@/lib/auth-actions";
+import { safeReturnPath } from "@/lib/return-path";
 import { getSession } from "@/lib/session";
 
 export const metadata: Metadata = { title: "Ingresar" };
 
 export default function SignInPage({ searchParams }: PageProps<"/ingresar">) {
   return (
-    <main className="mx-auto flex w-full max-w-sm flex-1 flex-col justify-center gap-6 px-4 py-12">
-      <div className="flex flex-col gap-2">
-        <h1 className="text-2xl font-semibold tracking-tight">Ingresar</h1>
-        <p className="text-muted-foreground">
-          Usa tu cuenta de Google para pedir repuestos o cotizar.
-        </p>
-      </div>
-      <Suspense fallback={null}>
-        <RedirectIfSignedIn />
-        <SignInError searchParams={searchParams} />
+    <main className="mx-auto flex w-full max-w-md flex-1 flex-col gap-6 px-5 pt-8 pb-16 sm:justify-center sm:pt-0 sm:pb-32">
+      <Suspense fallback={<PageTitle>Ingresar</PageTitle>}>
+        <SignIn searchParams={searchParams} />
       </Suspense>
-      <form action={signInWithGoogle}>
-        <Button type="submit" className="h-12 w-full text-base">
-          Continuar con Google
-        </Button>
-      </form>
     </main>
   );
 }
 
-async function RedirectIfSignedIn() {
-  if (await getSession()) {
-    redirect("/");
-  }
-
-  return null;
-}
-
-async function SignInError({
+async function SignIn({
   searchParams,
 }: Pick<PageProps<"/ingresar">, "searchParams">) {
-  const { error } = await searchParams;
+  const { error, volver } = await searchParams;
+  const returnPath = safeReturnPath(volver);
 
-  if (!error) {
-    return null;
+  if (await getSession()) {
+    redirect(returnPath);
   }
 
+  const isPublishing = returnPath === "/pedir";
+
   return (
-    <p role="alert" className="text-sm text-destructive">
-      No pudimos completar el ingreso. Intenta de nuevo.
-    </p>
+    <>
+      <div className="flex flex-col gap-3">
+        <PageTitle>
+          {isPublishing ? "Ingresa para publicar tu pedido" : "Ingresar"}
+        </PageTitle>
+        <p className="text-[1.0625rem] text-pretty text-muted-foreground">
+          {isPublishing
+            ? "Guardamos lo que escribiste. Al volver solo tendrás que publicarlo."
+            : "Usa tu cuenta de Google para pedir repuestos o cotizar."}
+        </p>
+      </div>
+      {error ? (
+        <p role="alert" className="text-destructive">
+          No pudimos completar el ingreso. Intenta de nuevo.
+        </p>
+      ) : null}
+      <form action={signInWithGoogle}>
+        <input type="hidden" name="volver" value={returnPath} />
+        <Button type="submit" size="lg" className="w-full">
+          Continuar con Google
+        </Button>
+      </form>
+    </>
   );
 }
