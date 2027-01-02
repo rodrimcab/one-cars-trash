@@ -165,6 +165,9 @@ Before the final push:
 - `part_request.model` is text on purpose: the `model` table only offers suggestions, so a missing model never blocks a buyer.
 - To protect a page, call `requireUser("/its-path")`: after signing in, people come back through `?volver=`. `safeReturnPath` only allows paths inside the site. For sellers, call `requireSeller("/its-path")`, which also sends people without a profile to create one.
 - When the session has expired, a server action called from a protected page also redirects that page to sign in. Save the form with `saveDraft` before calling the action, so nothing is lost.
+- A seller's WhatsApp number only leaves the database through `getQuotesForBuyer`, for the buyer who owns the part request, and `getOwnSellerProfile`, for its owner. Keep it out of every other query.
+- What sellers see of a part request comes from `src/lib/part-requests.ts` and never says who the buyer is. `getPartRequestToQuote` is also the permission check for quoting.
+- `AutoRefresh` polls with `router.refresh()` every 15 seconds while the tab is visible. Render it only where something can still change.
 - Reading the current date in a Server Component needs `await io()` (from `next/cache`) or `connection()` first, inside `<Suspense>`.
 - The `neon-http` driver does not support interactive transactions; use `db.batch()` for atomic writes.
 
@@ -174,10 +177,11 @@ Keep this section current: it is the only place where progress is tracked. Work 
 
 **Done:** step 1. The foundation is live at https://one-cars-trash.vercel.app with Google sign-in, and both Neon branches are migrated.
 
-**Current goal:** a buyer posts a part request, a seller quotes it, and the buyer contacts them on WhatsApp. Done when that works from start to finish on the live site. So far: a buyer can publish, list, close and reopen part requests, and both Neon branches are migrated. On `feat/seller-quotes`, a seller can create and edit their profile, see the open part requests for their makes, and send or edit a quote. Missing: the quotes with the WhatsApp link on the buyer's page, and polling for new ones.
+**Current goal:** a buyer posts a part request, a seller quotes it, and the buyer contacts them on WhatsApp. Done when that works from start to finish on the live site. The whole flow is built on `feat/seller-quotes` and was tested locally with simulated sessions. Missing: merging it and trying it on the live site with two real Google accounts, including that a form written before signing in is still there afterwards.
 
-**Next:** the seller side, on the `feat/seller-quotes` branch. The design is approved and steps 1 to 3 of `docs/seller-quotes-plan.md` are done; continue with step 4, the quotes and the WhatsApp button in `/pedidos/[id]`.
+**Next:** finish the current goal on the live site, then choose between step 3 (admin panel) and step 4 (search and listings).
 
 **Ideas for later:** add one line per idea and delete the ones that stop making sense.
 
+- Let sellers withdraw a quote. For now they can only edit it while the request is open.
 - Suggest common part names while typing, to avoid different spellings of the same part.
