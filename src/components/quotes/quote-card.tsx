@@ -7,6 +7,7 @@ export function QuoteCard({
   seller,
   place,
   note,
+  children,
 }: {
   priceCents: number;
   /** Null only in previews, before it is chosen. */
@@ -14,6 +15,8 @@ export function QuoteCard({
   seller: string;
   place: string;
   note?: string | null;
+  /** What the buyer can do with the quote. */
+  children?: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-3 rounded-[1.25rem] bg-card p-5">
@@ -34,6 +37,7 @@ export function QuoteCard({
           {note}
         </p>
       )}
+      {children}
     </div>
   );
 }
