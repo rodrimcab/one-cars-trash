@@ -175,6 +175,8 @@ Keep this section current: it is the only place where progress is tracked. Work 
 
 **Current goal:** a buyer posts a part request, a seller quotes it, and the buyer contacts them on WhatsApp. Done when that works from start to finish on the live site. So far: a buyer can publish, list, close and reopen part requests, and both Neon branches are migrated. Missing: the seller profile, the quote screens and the WhatsApp link.
 
+**Next:** the seller side, on the `feat/seller-quotes` branch. Read `docs/seller-quotes-plan.md` before starting; the first step is showing the design for approval.
+
 **Ideas for later:** add one line per idea and delete the ones that stop making sense.
 
 - Suggest common part names while typing, to avoid different spellings of the same part.
