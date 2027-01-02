@@ -174,9 +174,9 @@ Keep this section current: it is the only place where progress is tracked. Work 
 
 **Done:** step 1. The foundation is live at https://one-cars-trash.vercel.app with Google sign-in, and both Neon branches are migrated.
 
-**Current goal:** a buyer posts a part request, a seller quotes it, and the buyer contacts them on WhatsApp. Done when that works from start to finish on the live site. So far: a buyer can publish, list, close and reopen part requests, and both Neon branches are migrated. On `feat/seller-quotes`, a seller can create and edit their profile. Missing: the list of part requests for sellers, the quote form, and the quotes with the WhatsApp link for the buyer.
+**Current goal:** a buyer posts a part request, a seller quotes it, and the buyer contacts them on WhatsApp. Done when that works from start to finish on the live site. So far: a buyer can publish, list, close and reopen part requests, and both Neon branches are migrated. On `feat/seller-quotes`, a seller can create and edit their profile, see the open part requests for their makes, and send or edit a quote. Missing: the quotes with the WhatsApp link on the buyer's page, and polling for new ones.
 
-**Next:** the seller side, on the `feat/seller-quotes` branch. The design is approved and step 1 of `docs/seller-quotes-plan.md` is done; continue with step 2, the list in `/vender`, which for now only shows the makes.
+**Next:** the seller side, on the `feat/seller-quotes` branch. The design is approved and steps 1 to 3 of `docs/seller-quotes-plan.md` are done; continue with step 4, the quotes and the WhatsApp button in `/pedidos/[id]`.
 
 **Ideas for later:** add one line per idea and delete the ones that stop making sense.
 
