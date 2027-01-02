@@ -17,13 +17,14 @@ export const getSession = cache(async () => {
 
 /**
  * Use in every protected page, server action and route handler.
- * Hiding UI is not an authorization check.
+ * Hiding UI is not an authorization check. Signed-out visitors come back to
+ * `returnPath` after signing in.
  */
-export async function requireUser() {
+export async function requireUser(returnPath = "/") {
   const session = await getSession();
 
   if (!session) {
-    redirect("/ingresar");
+    redirect(`/ingresar?volver=${encodeURIComponent(returnPath)}`);
   }
 
   return session.user;
